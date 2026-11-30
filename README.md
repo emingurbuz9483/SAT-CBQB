@@ -2,7 +2,7 @@
 
 The College Board SAT Suite Question Bank (CBQB) only exports questions as PDFs, which makes them hard to practice with and slow to check. This project turns the PDF into structured data and serves it in a Khan Academy–style practice site: pick an answer, press **Check**, and see right away why each choice is right or wrong.
 
-**753 SAT Reading and Writing questions** (Bluebook practice test questions excluded) and **995 SAT Math questions** (772 multiple choice, 223 student-produced response), sorted by domain, skill and difficulty. Reading and Writing lives at `#/`, Math at `#/math`; each has its own skills page, Mockup Test and Analytics.
+**938 SAT Reading and Writing questions** (Bluebook practice test questions excluded) and **1,165 SAT Math questions** (903 multiple choice, 262 student-produced response), sorted by domain, skill and difficulty. Reading and Writing lives at `#/`, Math at `#/math`; each has its own skills page, Mockup Test and Analytics.
 
 ## Features
 

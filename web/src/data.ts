@@ -46,8 +46,8 @@ export const MATH_DOMAINS: Domain[] = [
 ]
 
 export const SUBJECTS: Record<Subject, { name: string; short: string; domains: Domain[]; data: string; total: number }> = {
-  rw: { name: 'Reading and Writing', short: 'Reading and Writing', domains: RW_DOMAINS, data: 'data/', total: 753 },
-  math: { name: 'Math', short: 'Math', domains: MATH_DOMAINS, data: 'data/math/', total: 995 },
+  rw: { name: 'Reading and Writing', short: 'Reading and Writing', domains: RW_DOMAINS, data: 'data/', total: 938 },
+  math: { name: 'Math', short: 'Math', domains: MATH_DOMAINS, data: 'data/math/', total: 1165 },
 }
 
 /** Reading and Writing lives at #/…, Math at #/math/… */

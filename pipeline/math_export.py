@@ -91,6 +91,39 @@ def all_html(q):
     yield from q['rationale']['paragraphs']
     yield from q['rationale']['byChoice'].values()
 
+FIG = re.compile(r'<img class="fig" src="(figures/[^"]+)\.png"[^>]*>')
+
+def split_figure(assets, src):
+    """Cut a figure holding two stacked graphs at the blank band nearest its middle."""
+    im = Image.open(io.BytesIO(assets[src + '.png'])).convert('L')
+    w, h = im.size; px = im.load()
+    blank = [all(px[x, y] > 245 for x in range(0, w, 2)) for y in range(h)]
+    cut = min((y for y in range(h // 4, 3 * h // 4) if blank[y]), key=lambda y: abs(y - h // 2), default=None)
+    assert cut is not None, src
+    out = []
+    for k, box in (('a', (0, 0, w, cut)), ('b', (0, cut, w, h))):
+        b = io.BytesIO(); im.crop(box).save(b, 'PNG', optimize=True)
+        assets[f'{src}{k}.png'] = b.getvalue(); out.append(f'{src}{k}')
+    return out
+
+def spread_choice_figures(q, assets):
+    """When choice letters are printed under their graphs, the graphs land one choice late
+    (A gets two, D none), or two graphs are drawn as one image (A gets A+B, B is empty).
+    Give each choice exactly one graph, in page order."""
+    ch = q['choices']
+    if not any(FIG.search(c['html']) for c in ch) or all(c['html'].strip() for c in ch): return
+    if any(FIG.sub('', c['html']).strip() for c in ch): return
+    tags = [m for c in ch for m in FIG.finditer(c['html'])]
+    if len(tags) * 2 == len(ch):
+        parts = []
+        for m in tags:
+            for s in split_figure(assets, m.group(1)): parts.append(m.group(0).replace(m.group(1) + '.png', s + '.png'))
+    elif len(tags) == len(ch):
+        parts = [m.group(0) for m in tags]
+    else:
+        raise AssertionError(('choice figures', q['id'], len(tags)))
+    for c, p in zip(ch, parts): c['html'] = p
+
 def main():
     res, assets = pickle.load(open(os.path.join(HERE, 'math_all.pkl'), 'rb'))
     if os.path.isdir(OUT): shutil.rmtree(OUT)
@@ -102,6 +135,7 @@ def main():
     qs.sort(key=lambda q: (rank[(q['domain'], q['skill'])], DIFF.index(q['difficulty'])))
     figs_used = set(); total = 0
     for q in qs:
+        if q['type'] == 'mcq': spread_choice_figures(q, assets)
         if q['id'] in FIXES:
             for old, new in FIXES[q['id']]:
                 assert any(old in p for p in q['rationale']['paragraphs']), (q['id'], old)
